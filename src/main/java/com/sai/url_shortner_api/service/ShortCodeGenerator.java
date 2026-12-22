@@ -2,7 +2,7 @@ package com.sai.url_shortner_api.service;
 
 import org.springframework.stereotype.Component;
 
-import java.util.Random;
+import java.security.SecureRandom;
 
 @Component
 public class ShortCodeGenerator {
@@ -12,7 +12,7 @@ public class ShortCodeGenerator {
 
     private static final int SHORT_CODE_LENGTH = 6;
 
-    private final Random random = new Random();
+    private final SecureRandom random = new SecureRandom();
 
     public char generateRandomCharacter(){
         int index = random.nextInt(CHARACTERS.length());

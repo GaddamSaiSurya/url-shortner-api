@@ -1,3 +1,4 @@
+
 package com.sai.url_shortner_api.exception;
 
 import com.sai.url_shortner_api.dto.ErrorResponse;
@@ -11,27 +12,43 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(UrlNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleUrlNotFoundException(UrlNotFoundException ex){
-
-        ErrorResponse errorResponse = new ErrorResponse(ex.getMessage());
+    public ResponseEntity<ErrorResponse> handleUrlNotFoundException(
+            UrlNotFoundException ex) {
 
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
-                .body(errorResponse);
+                .body(new ErrorResponse(ex.getMessage()));
+    }
 
+    @ExceptionHandler(UrlExpiredException.class)
+    public ResponseEntity<ErrorResponse> handleUrlExpiredException(
+            UrlExpiredException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.GONE)
+                .body(new ErrorResponse(ex.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleValidationException(MethodArgumentNotValidException ex){
+    public ResponseEntity<ErrorResponse> handleValidationException(
+            MethodArgumentNotValidException ex) {
 
         String errorMessage = ex.getBindingResult()
-                .getFieldError().getDefaultMessage();
-
-        ErrorResponse errorResponse = new ErrorResponse(errorMessage);
+                .getFieldError()
+                .getDefaultMessage();
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(errorResponse);
+                .body(new ErrorResponse(errorMessage));
     }
 
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ResponseEntity<ErrorResponse> handleRateLimitExceeded(
+            RateLimitExceededException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", "6")
+                .body(new ErrorResponse(ex.getMessage()));
+    }
 }
